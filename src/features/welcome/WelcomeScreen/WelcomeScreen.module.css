@@ -55,3 +55,8 @@
   color: var(--color-muted-foreground);
   font-size: 0.875rem;
 }
+
+.importAction {
+  position: relative;
+  justify-self: center;
+}

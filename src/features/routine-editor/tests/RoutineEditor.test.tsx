@@ -5,8 +5,16 @@ import {
   LocalStorageRoutineRepository,
   type RoutineRepository,
 } from '../../../services/persistence/routine-repository'
-import { RoutineEditor, routineTotal } from '../RoutineEditor/RoutineEditor'
-import { createBlankRoutine } from '../routine-creation'
+import { routineTotal } from '../RoutineEditor/RoutineEditor'
+import { RoutineWorkspace } from '../../../app/RoutineWorkspace'
+import { useRoutineCollection } from '../../routine-collection/useRoutineCollection'
+import type { RoutineEditorProps } from '../types'
+
+function RoutineWorkspaceHarness(props: Omit<RoutineEditorProps, 'collectionActions'>) {
+  const collectionActions = useRoutineCollection(props.repository)
+  return <RoutineWorkspace {...props} collectionActions={collectionActions} />
+}
+import { createBlankRoutine } from '../../routine-collection/routine-creation'
 import { serializeRoutineFile } from '../../../services/routine-files/routine-file'
 
 vi.mock('../../../components', async (importOriginal) => ({
@@ -75,7 +83,7 @@ function openRoutines() {
 describe('RoutineEditor', () => {
   it('imports a Routine from the empty-collection welcome screen', async () => {
     const repo = stored()
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     fireEvent.click(screen.getByRole('button', { name: 'Import routine' }))
     fireEvent.change(screen.getByLabelText('Choose Routine file'), {
       target: {
@@ -96,7 +104,7 @@ describe('RoutineEditor', () => {
   })
 
   it('uses the heading title to edit and keeps file controls inside Routines', () => {
-    render(<RoutineEditor repository={repository(createRoutine({ name: 'Scales' }))} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine({ name: 'Scales' }))} />)
     const heading = screen.getByRole('heading', { name: 'Scales', level: 1 })
     fireEvent.click(within(heading).getByRole('button', { name: 'Edit routine name' }))
     expect(screen.getByLabelText('Routine name')).toHaveValue('Scales')
@@ -131,7 +139,7 @@ describe('RoutineEditor', () => {
   }
 
   it.each(['add', 'edit'])('focuses the dialog instead of the Exercise name on %s', (action) => {
-    render(<RoutineEditor repository={repository(createBlankRoutine('Blank'))} />)
+    render(<RoutineWorkspaceHarness repository={repository(createBlankRoutine('Blank'))} />)
     fireEvent.click(
       screen.getByRole('button', {
         name: action === 'add' ? '＋ Add exercise' : 'Edit Practice',
@@ -150,7 +158,7 @@ describe('RoutineEditor', () => {
   it('shows welcome for an empty collection and creates the minimal Routine without starting a Session', () => {
     const repo = stored()
     const start = vi.fn()
-    render(<RoutineEditor repository={repo} onStartSession={start} />)
+    render(<RoutineWorkspaceHarness repository={repo} onStartSession={start} />)
 
     fireEvent.click(screen.getAllByRole('button')[0])
 
@@ -165,7 +173,7 @@ describe('RoutineEditor', () => {
 
   it('creates a random Routine from welcome', () => {
     const repo = stored()
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Create random routine' }))
 
@@ -177,7 +185,7 @@ describe('RoutineEditor', () => {
     const first = createRoutine({ name: 'New routine' })
     const third = createRoutine({ name: 'New routine 3' })
     const repo = stored(first, third)
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit routine name' }))
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Edited' } })
     fireEvent.click(screen.getByRole('button', { name: /^confirm$/i }))
@@ -196,7 +204,7 @@ describe('RoutineEditor', () => {
     const remove = vi.spyOn(repo, 'remove').mockImplementationOnce(() => {
       throw new Error('quota')
     })
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     fireEvent.click(screen.getByRole('button', { name: 'Routines' }))
     fireEvent.click(screen.getByRole('button', { name: 'Delete routine Selected' }))
     fireEvent.keyDown(screen.getByRole('slider', { name: 'Slide to delete the routine' }), {
@@ -222,7 +230,7 @@ describe('RoutineEditor', () => {
     const repo = stored(
       ...Array.from({ length: 100 }, (_, index) => createRoutine({ name: `Routine ${index}` })),
     )
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     openRoutines()
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'New routine' })).toBeDisabled()
@@ -239,7 +247,7 @@ describe('RoutineEditor', () => {
     const first = createRoutine({ name: 'First' })
     const second = createRoutine({ name: 'Second' })
     const repo = stored(first, second)
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit routine name' }))
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Pending second' } })
     fireEvent.click(screen.getByRole('button', { name: /^confirm$/i }))
@@ -254,7 +262,7 @@ describe('RoutineEditor', () => {
 
   it('rechecks capacity when confirming an already open import preview', async () => {
     const repo = stored(createRoutine())
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     openRoutines()
     fireEvent.change(screen.getByLabelText('Choose Routine file'), {
       target: {
@@ -284,7 +292,7 @@ describe('RoutineEditor', () => {
       throw new Error('quota')
     })
     const start = vi.fn()
-    render(<RoutineEditor repository={repo} onStartSession={start} />)
+    render(<RoutineWorkspaceHarness repository={repo} onStartSession={start} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit routine name' }))
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Pending' } })
     fireEvent.click(screen.getByRole('button', { name: /^confirm$/i }))
@@ -303,7 +311,7 @@ describe('RoutineEditor', () => {
   it('adopts a committed selection even if its summary refresh fails', () => {
     const first = createRoutine({ name: 'First' })
     const repo = stored(first, createRoutine({ name: 'Second' }))
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     fireEvent.click(screen.getByRole('button', { name: 'Routines' }))
     const loadCollection = repo.loadCollection.bind(repo)
     const read = vi
@@ -327,7 +335,7 @@ describe('RoutineEditor', () => {
 
   it('adds a Break and restores a default Exercise after deletion', () => {
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={repository(createRoutine({ entries: [createExercise({ title: 'Scales' })] }))}
       />,
     )
@@ -345,7 +353,7 @@ describe('RoutineEditor', () => {
     const initial = createRoutine({
       entries: [createExercise({ title: 'Scales', durationSec: 300 })],
     })
-    render(<RoutineEditor repository={{ ...repository(initial), save: saved }} />)
+    render(<RoutineWorkspaceHarness repository={{ ...repository(initial), save: saved }} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit Scales' }))
     const tempoUnit = screen
       .getAllByText('BPM')
@@ -373,7 +381,7 @@ describe('RoutineEditor', () => {
 
   it('keeps the sheet field focused while typing', () => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus')
-    render(<RoutineEditor repository={repository(createRoutine())} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine())} />)
     fireEvent.click(screen.getByRole('button', { name: /add exercise/i }))
     const name = screen.getByLabelText(/exercise name/i)
     name.focus()
@@ -385,7 +393,7 @@ describe('RoutineEditor', () => {
   })
 
   it('edits Metronome sound in the shared sheet without a save action', () => {
-    render(<RoutineEditor repository={repository(createRoutine())} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine())} />)
 
     fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: /metronome sound/i }))
@@ -401,7 +409,7 @@ describe('RoutineEditor', () => {
 
   it('starts settings collapsed, exposes the current summary, and removes hidden controls from navigation', () => {
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={repository(
           createRoutine({
             quickRestDurationSec: 30,
@@ -433,7 +441,7 @@ describe('RoutineEditor', () => {
   })
 
   it('auto-commits Alternate beat tone changes from the shared sound sheet', () => {
-    render(<RoutineEditor repository={repository(createRoutine())} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine())} />)
 
     fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: /metronome sound/i }))
@@ -446,7 +454,9 @@ describe('RoutineEditor', () => {
   })
 
   it('preserves changed settings through repeated collapse and restores focus after the sound sheet', async () => {
-    render(<RoutineEditor repository={repository(createRoutine({ warningLeadTimeSec: 0 }))} />)
+    render(
+      <RoutineWorkspaceHarness repository={repository(createRoutine({ warningLeadTimeSec: 0 }))} />,
+    )
     const summary = () => screen.getByRole('button', { name: /rest.*cue/i })
     fireEvent.click(summary())
     expect(screen.getByRole('button', { name: 'Decrease Warning cue' })).toBeDisabled()
@@ -473,7 +483,7 @@ describe('RoutineEditor', () => {
       warningLeadTimeSec: 120,
     })
     const second = createRoutine({ name: 'Second', quickRestDurationSec: 30 })
-    render(<RoutineEditor repository={stored(first, second)} />)
+    render(<RoutineWorkspaceHarness repository={stored(first, second)} />)
     fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Routines' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open routine First' }))
@@ -491,7 +501,7 @@ describe('RoutineEditor', () => {
 
   it('activates the dnd-kit Keyboard sensor only from the drag handle', async () => {
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={repository(createRoutine({ entries: [createExercise({ title: 'Scales' })] }))}
       />,
     )
@@ -512,7 +522,7 @@ describe('RoutineEditor', () => {
   it('previews Exercise names and total before adding a Routine', async () => {
     const saved = vi.fn()
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={{ ...repository(createRoutine({ name: 'Current' })), save: saved }}
       />,
     )
@@ -559,7 +569,7 @@ describe('RoutineEditor', () => {
   it('cancels an import preview without replacing or saving the current Routine', async () => {
     const saved = vi.fn()
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={{ ...repository(createRoutine({ name: 'Current' })), save: saved }}
       />,
     )
@@ -597,7 +607,7 @@ describe('RoutineEditor', () => {
   it('reports a file read failure and keeps the current Routine', async () => {
     const saved = vi.fn()
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={{ ...repository(createRoutine({ name: 'Current' })), save: saved }}
       />,
     )
@@ -626,7 +636,7 @@ describe('RoutineEditor', () => {
     let resolveNewer!: (text: string) => void
     const olderText = new Promise<string>((resolve) => (resolveOlder = resolve))
     const newerText = new Promise<string>((resolve) => (resolveNewer = resolve))
-    render(<RoutineEditor repository={repository(createRoutine({ name: 'Current' }))} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine({ name: 'Current' }))} />)
     openRoutines()
     const input = screen.getByLabelText('Choose Routine file')
 
@@ -647,7 +657,7 @@ describe('RoutineEditor', () => {
   it('reports an invalid import and keeps the current Routine', async () => {
     const saved = vi.fn()
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={{ ...repository(createRoutine({ name: 'Current' })), save: saved }}
       />,
     )
@@ -673,7 +683,9 @@ describe('RoutineEditor', () => {
       })
       .mockImplementation(() => undefined)
     render(
-      <RoutineEditor repository={{ ...repository(createRoutine({ name: 'Current' })), save }} />,
+      <RoutineWorkspaceHarness
+        repository={{ ...repository(createRoutine({ name: 'Current' })), save }}
+      />,
     )
     const imported = createRoutine({ name: 'Imported' })
 
@@ -713,7 +725,7 @@ describe('RoutineEditor', () => {
     vi.useFakeTimers()
     const saved = vi.fn()
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={{ ...repository(createRoutine({ name: 'Current' })), save: saved }}
       />,
     )
@@ -752,7 +764,11 @@ describe('RoutineEditor', () => {
     const revokeObjectURL = vi.fn()
     vi.stubGlobal('URL', { createObjectURL, revokeObjectURL })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
-    render(<RoutineEditor repository={repository(createRoutine({ name: 'Čello 👩‍🎤 / Warm-up' }))} />)
+    render(
+      <RoutineWorkspaceHarness
+        repository={repository(createRoutine({ name: 'Čello 👩‍🎤 / Warm-up' }))}
+      />,
+    )
 
     openRoutines()
     fireEvent.click(screen.getByRole('button', { name: 'Export' }))
@@ -768,7 +784,7 @@ describe('RoutineEditor', () => {
   })
 
   it('silently normalizes and truncates names entered in the editor', () => {
-    render(<RoutineEditor repository={repository(createRoutine())} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine())} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit routine name' }))
     const name = screen.getByLabelText('Routine name')
     fireEvent.change(name, { target: { value: `A\u0000\u202E${'b'.repeat(100)}` } })
@@ -776,7 +792,7 @@ describe('RoutineEditor', () => {
   })
 
   it('explains schema-level Routine errors that disable actions', () => {
-    render(<RoutineEditor repository={repository(createRoutine({ id: 'not-a-uuid' }))} />)
+    render(<RoutineWorkspaceHarness repository={repository(createRoutine({ id: 'not-a-uuid' }))} />)
 
     expect(screen.getByRole('alert')).toHaveTextContent('This Routine contains invalid data.')
     openRoutines()
@@ -788,7 +804,11 @@ describe('RoutineEditor', () => {
   })
 
   it('shows a setting-specific reason when validation disables actions', () => {
-    render(<RoutineEditor repository={repository(createRoutine({ quickRestDurationSec: 7 }))} />)
+    render(
+      <RoutineWorkspaceHarness
+        repository={repository(createRoutine({ quickRestDurationSec: 7 }))}
+      />,
+    )
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Use a Quick Rest duration in the configured range.',
@@ -797,7 +817,7 @@ describe('RoutineEditor', () => {
 
   it('disables entry creation at the Routine entry limit', () => {
     render(
-      <RoutineEditor
+      <RoutineWorkspaceHarness
         repository={repository(
           createRoutine({
             entries: Array.from({ length: 1_000 }, (_, index) =>
@@ -861,7 +881,7 @@ describe('empty Routine hints lifecycle', () => {
   it.each(['title', 'tempo', 'duration'] as const)(
     'hides hints only after saving a different %s and restores matching content',
     (field) => {
-      render(<RoutineEditor repository={repository(createBlankRoutine('Blank'))} />)
+      render(<RoutineWorkspaceHarness repository={repository(createBlankRoutine('Blank'))} />)
       expectHints()
       fireEvent.click(screen.getByRole('button', { name: 'Edit Practice' }))
       const input =
@@ -891,7 +911,7 @@ describe('empty Routine hints lifecycle', () => {
   it.each(['exercise', 'break'])(
     'keeps hints on cancelling Add %s and hides them when adding',
     (kind) => {
-      render(<RoutineEditor repository={repository(createBlankRoutine('Blank'))} />)
+      render(<RoutineWorkspaceHarness repository={repository(createBlankRoutine('Blank'))} />)
       const add = screen.getByRole('button', {
         name: kind === 'exercise' ? '＋ Add exercise' : '＋ Add break',
       })
@@ -907,7 +927,7 @@ describe('empty Routine hints lifecycle', () => {
   )
 
   it('keeps eligibility through name and settings changes and cancelled Exercise drafts', () => {
-    render(<RoutineEditor repository={repository(createBlankRoutine('Blank'))} />)
+    render(<RoutineWorkspaceHarness repository={repository(createBlankRoutine('Blank'))} />)
     expectHints()
     fireEvent.click(screen.getByRole('button', { name: 'Edit Practice' }))
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Cancelled' } })
@@ -928,7 +948,9 @@ describe('empty Routine hints lifecycle', () => {
   })
 
   it('shows hints for imported matching content with fresh identity', async () => {
-    render(<RoutineEditor repository={repository(createRoutine({ name: 'Different' }))} />)
+    render(
+      <RoutineWorkspaceHarness repository={repository(createRoutine({ name: 'Different' }))} />,
+    )
     expectNoHints()
     openRoutines()
     fireEvent.change(screen.getByLabelText('Choose Routine file'), {
@@ -950,13 +972,13 @@ describe('empty Routine hints lifecycle', () => {
   it('derives hints again on reopening and switching between saved Routines', () => {
     const repo = repository(createBlankRoutine('Blank'))
     repo.add(createRoutine({ name: 'Different' }))
-    const view = render(<RoutineEditor repository={repo} />)
+    const view = render(<RoutineWorkspaceHarness repository={repo} />)
     expectNoHints()
     fireEvent.click(screen.getByRole('button', { name: 'Routines' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open routine Blank' }))
     expectHints()
     view.unmount()
-    render(<RoutineEditor repository={repo} />)
+    render(<RoutineWorkspaceHarness repository={repo} />)
     expectHints()
     fireEvent.click(screen.getByRole('button', { name: 'Routines' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open routine Different' }))

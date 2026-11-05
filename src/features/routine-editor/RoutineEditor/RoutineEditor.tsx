@@ -7,8 +7,7 @@ import { RoutineEntryList } from '../RoutineEntryList/RoutineEntryList'
 import { RoutineSettings } from '../RoutineSettings/RoutineSettings'
 import { useRoutineEditor } from '../hooks/useRoutineEditor'
 import { RoutineHints } from '../RoutineHints/RoutineHints'
-import { hasBlankRoutineEntries } from '../routine-creation'
-import { WelcomeScreen } from '../WelcomeScreen/WelcomeScreen'
+import { hasBlankRoutineEntries } from '../../routine-collection/routine-creation'
 import type { RoutineEditorProps } from '../types'
 import sharedStyles from '../shared.module.css'
 import styles from './RoutineEditor.module.css'
@@ -18,33 +17,22 @@ export { routineTotal } from '../routineTotal'
 
 const validationErrorId = 'routine-validation-error'
 
-export function RoutineEditor({ repository, onStartSession }: RoutineEditorProps) {
-  const editor = useRoutineEditor(repository)
+export function RoutineEditor({
+  repository,
+  collectionActions,
+  onStartSession,
+}: RoutineEditorProps) {
+  const editor = useRoutineEditor(repository, collectionActions)
   const containerRef = useRef<HTMLElement>(null)
   const addExerciseRef = useRef<HTMLButtonElement>(null)
   const settingsRef = useRef<HTMLButtonElement>(null)
   const editExerciseRef = useRef<HTMLButtonElement>(null)
   const editorHeading = useRef<HTMLHeadingElement>(null)
-  const wasWelcome = useRef(editor.routine === null)
   useEffect(() => {
-    if (wasWelcome.current && editor.routine) editorHeading.current?.focus()
-    wasWelcome.current = editor.routine === null
-  }, [editor.routine])
+    editorHeading.current?.focus()
+  }, [])
 
-  if (!editor.routine) {
-    return (
-      <section className={styles.routineEditor}>
-        <AppUpdateBanner onBeforeUpdate={editor.flush} />
-        <WelcomeScreen
-          error={editor.error}
-          importDisabled={editor.atRoutineLimit}
-          onCreateEmpty={editor.createNewRoutine}
-          onCreateRandom={editor.createRandomRoutine}
-          onImport={editor.importRoutine}
-        />
-      </section>
-    )
-  }
+  if (!editor.routine) return null
 
   const routine = editor.routine
   const total = editor.total!

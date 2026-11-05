@@ -1,4 +1,4 @@
-import { RoutineFileActions } from '../RoutineFileActions/RoutineFileActions'
+import { RoutineFileActions } from '../../routine-collection/RoutineFileActions/RoutineFileActions'
 import styles from './WelcomeScreen.module.css'
 
 interface WelcomeScreenProps {
@@ -37,14 +37,16 @@ export function WelcomeScreen({
           <button className={styles.secondary} onClick={onCreateRandom}>
             Create random routine
           </button>
-          <RoutineFileActions
-            routine={null}
-            exportDisabled
-            importDisabled={importDisabled}
-            importErrorId="routine-count-limit"
-            importLabel="Import routine"
-            onImport={onImport}
-          />
+          <div className={styles.importAction}>
+            <RoutineFileActions
+              routine={null}
+              exportDisabled
+              importDisabled={importDisabled}
+              importErrorId="routine-count-limit"
+              importLabel="Import routine"
+              onImport={onImport}
+            />
+          </div>
         </div>
       </div>
     </main>

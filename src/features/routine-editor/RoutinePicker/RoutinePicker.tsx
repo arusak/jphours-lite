@@ -1,7 +1,7 @@
 import type { Routine } from '../../../domain/routine'
-import { useRoutineFileActions } from '../RoutineFileActions/useRoutineFileActions'
-import { RoutineImportPreview } from '../RoutineFileActions/RoutineImportPreview'
-import fileStyles from '../RoutineFileActions/RoutineFileActions.module.css'
+import { useRoutineFileActions } from '../../routine-collection/RoutineFileActions/useRoutineFileActions'
+import { RoutineImportPreview } from '../../routine-collection/RoutineFileActions/RoutineImportPreview'
+import fileStyles from '../../routine-collection/RoutineFileActions/RoutineFileActions.module.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import {
   BottomSheet,

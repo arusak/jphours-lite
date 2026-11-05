@@ -6,7 +6,7 @@ import {
   ROUTINE_FILE_MAX_BYTES,
   serializeRoutineFile,
 } from '../../../services/routine-files/routine-file'
-import { routineTotal } from '../routineTotal'
+import { routineTotal } from '../../routine-editor/routineTotal'
 
 interface UseRoutineFileActionsOptions {
   routine: Routine | null

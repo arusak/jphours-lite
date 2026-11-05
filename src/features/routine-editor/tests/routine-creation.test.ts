@@ -9,7 +9,7 @@ import {
   createBlankRoutine,
   hasBlankRoutineEntries,
   createRandomRoutine,
-} from '../routine-creation'
+} from '../../routine-collection/routine-creation'
 
 describe('routine creation', () => {
   it('creates the minimal Practice Exercise with its feature defaults', () => {

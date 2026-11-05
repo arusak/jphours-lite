@@ -5,29 +5,23 @@ import { normalizeExerciseName, normalizeRoutineName } from '../../../domain/nam
 import { validateEntry, validateRoutine } from '../../../domain/validation'
 import { DebouncedRoutineSaver } from '../../../services/persistence/debounced-routine-saver'
 import {
-  ROUTINE_MAX_COUNT,
   type RoutineCollection,
   type RoutineRepository,
 } from '../../../services/persistence/routine-repository'
 import { routineTotal } from '../routineTotal'
 import { moveRoutineEntry } from '../moveRoutineEntry'
-import { createBlankRoutine, createRandomRoutine } from '../routine-creation'
+import type { RoutineCollectionController } from '../../routine-collection/useRoutineCollection'
 import type { EditorSheet } from '../types'
 
 const touch = (routine: Routine): Routine => ({ ...routine, updatedAt: new Date().toISOString() })
-export function useRoutineEditor(repository: RoutineRepository) {
-  const [initial] = useState(() => repository.loadCollection())
-  const [routine, setRoutine] = useState<Routine | null>(
-    () =>
-      initial.routines.find((item) => item.routine.id === initial.selectedRoutineId)?.routine ??
-      null,
-  )
-  const [collection, setCollection] = useState(() => initial)
-  const [error, setError] = useState<string | null>(null)
-  const reportError = (cause: unknown) =>
-    setError(
-      `Could not save routines. Check browser storage and retry. ${cause instanceof Error ? cause.message : ''}`,
-    )
+export function useRoutineEditor(
+  repository: RoutineRepository,
+  collectionActions: RoutineCollectionController,
+) {
+  // Read the persisted selection on mount, including after returning from a Session.
+  const [routine, setRoutine] = useState<Routine | null>(() => repository.load())
+  const error = collectionActions.error
+  const reportError = collectionActions.reportError
   const [sheet, setSheet] = useState<EditorSheet | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const saver = useRef(new DebouncedRoutineSaver(repository, 300, reportError))
@@ -111,7 +105,7 @@ export function useRoutineEditor(repository: RoutineRepository) {
   const flush = () => {
     try {
       saver.current.flush()
-      setError(null)
+      collectionActions.clearError()
     } catch (cause) {
       reportError(cause)
       throw cause
@@ -123,7 +117,6 @@ export function useRoutineEditor(repository: RoutineRepository) {
     saver.current.cancel()
     persistedReplacement.current = selected
     setRoutine(selected)
-    setCollection(next)
     close()
   }
   const transition = (mutate: () => RoutineCollection): boolean => {
@@ -137,41 +130,14 @@ export function useRoutineEditor(repository: RoutineRepository) {
     }
   }
   const selectRoutine = (id: string) =>
-    id === routine?.id ||
-    transition(() => {
-      const next = repository.loadCollection()
-      const selected = repository.select(id)
-      try {
-        return repository.loadCollection()
-      } catch (cause) {
-        reportError(cause)
-        return {
-          ...next,
-          selectedRoutineId: id,
-          routines: next.routines.map((item) =>
-            item.routine.id === id
-              ? { routine: selected, lastAccessedAt: new Date().toISOString() }
-              : item,
-          ),
-        }
-      }
-    })
-  const createNewRoutine = () =>
-    transition(() => {
-      const names = new Set(
-        repository.loadCollection().routines.map((item) => normalizeRoutineName(item.routine.name)),
-      )
-      let name = 'New routine'
-      for (let number = 2; names.has(name); number++) name = `New routine ${number}`
-      return repository.add(createBlankRoutine(name))
-    })
-  const createRandomRoutineFromWelcome = () =>
-    transition(() => repository.add(createRandomRoutine()))
-  const importRoutine = (imported: Routine) => transition(() => repository.add(imported))
-  const deleteRoutine = (id: string) => transition(() => repository.remove(id))
+    id === routine?.id || transition(() => collectionActions.selectRoutine(id))
+  const createNewRoutine = () => transition(collectionActions.createNewRoutine)
+  const importRoutine = (imported: Routine) =>
+    transition(() => collectionActions.importRoutine(imported))
+  const deleteRoutine = (id: string) => transition(() => collectionActions.deleteRoutine(id))
   const refreshCollection = () => {
     try {
-      setCollection(repository.loadCollection())
+      collectionActions.refreshCollection()
     } catch (cause) {
       reportError(cause)
     }
@@ -192,13 +158,12 @@ export function useRoutineEditor(repository: RoutineRepository) {
     remove,
     reorder,
     error,
-    routines: collection.routines.map((item) =>
+    routines: collectionActions.collection!.routines.map((item) =>
       item.routine.id === routine?.id ? { ...item, routine } : item,
     ),
-    atRoutineLimit: collection.routines.length >= ROUTINE_MAX_COUNT,
+    atRoutineLimit: collectionActions.atRoutineLimit,
     selectRoutine,
     createNewRoutine,
-    createRandomRoutine: createRandomRoutineFromWelcome,
     importRoutine,
     deleteRoutine,
     refreshCollection,

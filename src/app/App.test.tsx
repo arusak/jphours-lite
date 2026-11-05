@@ -52,6 +52,7 @@ vi.mock('../services/audio', () => ({
   },
 }))
 vi.mock('../services/persistence/routine-repository', () => ({
+  ROUTINE_MAX_COUNT: 100,
   LocalStorageRoutineRepository: class {
     constructor() {
       return repository

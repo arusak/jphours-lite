@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { MetronomeSound } from '../config/practice-config'
 import type { Routine } from '../domain/routine'
-import { RoutineEditor } from '../features/routine-editor/RoutineEditor/RoutineEditor'
+import { RoutineWorkspace } from './RoutineWorkspace'
+import { useRoutineCollection } from '../features/routine-collection/useRoutineCollection'
 import { SessionPlayer } from '../features/session-player/SessionPlayer/SessionPlayer'
 import { AudioController } from '../services/audio'
 import { LocalStorageRoutineRepository } from '../services/persistence/routine-repository'
@@ -11,25 +12,7 @@ export function App() {
   const repository = useMemo(() => new LocalStorageRoutineRepository(), [])
   const audio = useMemo(() => new AudioController(), [])
   const [activeRoutine, setActiveRoutine] = useState<Routine | null>(null)
-  const [initializationAttempt, setInitializationAttempt] = useState(0)
-  const attemptedInitialization = useRef<number | null>(null)
-  const [initialized, setInitialized] = useState(false)
-  const [initializationError, setInitializationError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (attemptedInitialization.current === initializationAttempt) return
-    attemptedInitialization.current = initializationAttempt
-    try {
-      const collection = repository.loadCollection()
-      if (collection.selectedRoutineId) repository.select(collection.selectedRoutineId)
-      setInitializationError(null)
-      setInitialized(true)
-    } catch (error) {
-      setInitializationError(
-        error instanceof Error ? error.message : 'Your routines could not be opened.',
-      )
-    }
-  }, [repository, initializationAttempt])
+  const collectionActions = useRoutineCollection(repository)
 
   useEffect(() => () => audio.dispose(), [audio])
 
@@ -67,18 +50,7 @@ export function App() {
   }
   return (
     <div className={styles.appShell}>
-      {!initialized ? (
-        initializationError ? (
-          <main>
-            <p role="alert">Unable to open your routines. {initializationError}</p>
-            <button onClick={() => setInitializationAttempt((attempt) => attempt + 1)}>
-              Retry
-            </button>
-          </main>
-        ) : (
-          <p role="status">Opening your routines…</p>
-        )
-      ) : activeRoutine ? (
+      {activeRoutine ? (
         <SessionPlayer
           routine={activeRoutine}
           audio={audio}
@@ -88,7 +60,11 @@ export function App() {
           onSaveAlternateBeatTone={saveSessionAlternateBeatTone}
         />
       ) : (
-        <RoutineEditor repository={repository} onStartSession={startSession} />
+        <RoutineWorkspace
+          repository={repository}
+          collectionActions={collectionActions}
+          onStartSession={startSession}
+        />
       )}
     </div>
   )
