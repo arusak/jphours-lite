@@ -23,28 +23,21 @@
   grid-column: 1 / -1;
 }
 .settingsDisclosure {
+  display: grid;
   grid-column: 1 / -1;
+  grid-template-rows: 0fr;
   border-radius: var(--radius-xl);
+  box-shadow: inset 0 0 0 0.0625rem transparent;
   overflow: hidden;
+  transition:
+    grid-template-rows 220ms ease-in-out 140ms,
+    box-shadow 220ms ease-in-out 140ms;
 }
 .surface[data-expanded="true"] .settingsDisclosure {
-  box-shadow: inset 0 0 0 0.0625rem var(--color-border);
-}
-.face,
-.settingsDisclosure {
-  display: grid;
   grid-template-rows: 1fr;
-  opacity: 1;
-  transition:
-    grid-template-rows 220ms ease-out,
-    opacity 220ms ease-out;
+  box-shadow: inset 0 0 0 0.0625rem var(--color-border);
+  transition-delay: 0ms;
 }
-.face[aria-hidden="true"],
-.settingsDisclosure[aria-hidden="true"] {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-.face > *,
 .settingsDisclosure > * {
   min-height: 0;
   overflow: hidden;
@@ -84,26 +77,22 @@
   height: 1.125rem;
   color: var(--color-muted-foreground);
 }
+.settingsHeader button > svg:last-child {
+  transition: transform 220ms ease-in-out;
+}
+.settingsHeader button[aria-expanded="true"] > svg:last-child {
+  transform: rotate(90deg);
+}
 .settingsCard {
-  position: relative;
-  background: oklch(0.225 0.019 52 / 76%);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.surface[data-expanded="true"] .settingsCard {
+  opacity: 1;
+  transition-delay: 220ms;
 }
 .settingsCard > * + * {
   border-top: 0.0625rem solid var(--color-border);
-}
-.collapse {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 1.75rem;
-  background: transparent;
-  color: var(--color-muted-foreground);
-}
-.collapse svg {
-  width: 1rem;
-  height: 1rem;
-  transform: rotate(-90deg);
 }
 .soundSetting {
   display: flex;
@@ -138,6 +127,9 @@
   font-family: var(--font-sans);
   font-size: 0.75rem;
   line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .soundValue {
@@ -156,14 +148,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .face,
-  .settingsDisclosure {
+  .settingsDisclosure,
+  .settingsCard,
+  .settingsHeader button > svg:last-child {
     transition: none;
   }
 }
 
 .settingsHeader button:focus-visible,
-.collapse:focus-visible,
 .soundSetting:focus-visible {
   outline-offset: -3px;
 }
