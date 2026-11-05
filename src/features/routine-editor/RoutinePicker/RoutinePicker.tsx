@@ -155,7 +155,7 @@ export function RoutinePicker({
                           <CloseIcon />
                         </button>
                         <SlideToConfirm
-                          label={`Slide to delete "${routine.name}"`}
+                          label={`Slide to delete`}
                           accessibleName={`Slide to delete the routine`}
                           icon={<DeleteIcon />}
                           threshold={practiceConfig.interaction.slideToStopThreshold}

@@ -106,6 +106,7 @@
   width: 100%;
   min-width: 0;
   gap: 0.5rem;
+  padding: 0 0.5rem;
 }
 
 .confirmation > .name {
