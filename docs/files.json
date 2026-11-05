@@ -34,7 +34,7 @@
     "src/features/routine-editor/RoutineEntryCard/": "Single routine-entry summary, edit, and delete controls.",
     "src/features/routine-editor/RoutineEntryList/": "Ordered list of editable routine entries.",
     "src/features/routine-editor/RoutinePicker/": "Routine drawer, recency ordering, capacity explanation, and slide deletion UI with focused tests.",
-    "src/features/routine-editor/RoutineSettings/": "Quick Rest, warning, and Metronome sound settings UI.",
+    "src/features/routine-editor/RoutineSettings/": "Quick Rest, warning, and Metronome sound settings UI, disclosure contract, staged expansion styles, and focused tests.",
     "src/features/routine-editor/WelcomeScreen/": "Fresh-install and empty-collection welcome screen with creation and import actions.",
     "src/features/routine-editor/routine-creation.ts": "Blank Exercise template, content-derived hint eligibility, and minimal/random Routine creation factories.",
     "src/features/routine-editor/Stepper/": "Reusable increment/decrement setting control.",

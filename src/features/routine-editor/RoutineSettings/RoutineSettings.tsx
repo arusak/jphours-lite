@@ -60,8 +60,7 @@ export function RoutineSettings({
               >
                 <SettingsIcon aria-hidden="true" />
                 <span className={styles.summaryDetail}>
-                  Rest {routine.quickRestDurationSec}s · Cue {warningLabel} ·{' '}
-                  {soundLabel} Click
+                  Rest {routine.quickRestDurationSec}s · Cue {warningLabel} · {soundLabel} Click
                 </span>
                 <ChevronRightIcon aria-hidden="true" />
               </button>

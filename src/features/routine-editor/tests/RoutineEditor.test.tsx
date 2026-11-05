@@ -387,7 +387,7 @@ describe('RoutineEditor', () => {
   it('edits Metronome sound in the shared sheet without a save action', () => {
     render(<RoutineEditor repository={repository(createRoutine())} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /quick rest.*warning cue/i }))
+    fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: /metronome sound/i }))
     expect(screen.getByRole('dialog', { name: 'Metronome sound' })).toBeInTheDocument()
 
@@ -411,24 +411,23 @@ describe('RoutineEditor', () => {
         )}
       />,
     )
-    const disclosure = screen.getByRole('button', { name: /quick rest.*warning cue/i })
+    const disclosure = screen.getByRole('button', { name: /rest.*cue/i })
     const panel = document.getElementById('routine-settings-panel')
     expect(disclosure).toHaveAttribute('aria-expanded', 'false')
     expect(disclosure).not.toHaveTextContent('Routine settings')
-    expect(disclosure).toHaveTextContent('Quick Rest 30s · Warning cue Off · Wood Click')
+    expect(disclosure).toHaveTextContent('Rest 30s · Cue Off · Wood Click')
     expect(panel).toHaveAttribute('aria-hidden', 'true')
     expect(panel).toHaveAttribute('inert')
 
     fireEvent.click(disclosure)
 
-    expect(
-      screen.queryByRole('button', { name: /quick rest.*warning cue/i }),
-    ).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Collapse settings' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: /rest.*cue/i })).toBe(disclosure)
+    expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+    expect(disclosure).toHaveFocus()
     expect(panel).toHaveAttribute('aria-hidden', 'false')
     expect(panel).not.toHaveAttribute('inert')
     expect(screen.getByRole('button', { name: 'Increase Quick Rest' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse settings' }))
+    fireEvent.click(disclosure)
     expect(disclosure).toHaveFocus()
     expect(panel).toHaveAttribute('inert')
   })
@@ -436,7 +435,7 @@ describe('RoutineEditor', () => {
   it('auto-commits Alternate beat tone changes from the shared sound sheet', () => {
     render(<RoutineEditor repository={repository(createRoutine())} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /quick rest.*warning cue/i }))
+    fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: /metronome sound/i }))
     const alternateBeatTone = screen.getByRole('switch', { name: 'Alternate beat tone' })
     expect(alternateBeatTone).toHaveAttribute('aria-checked', 'true')
@@ -448,7 +447,7 @@ describe('RoutineEditor', () => {
 
   it('preserves changed settings through repeated collapse and restores focus after the sound sheet', async () => {
     render(<RoutineEditor repository={repository(createRoutine({ warningLeadTimeSec: 0 }))} />)
-    const summary = () => screen.getByRole('button', { name: /quick rest.*warning cue/i })
+    const summary = () => screen.getByRole('button', { name: /rest.*cue/i })
     fireEvent.click(summary())
     expect(screen.getByRole('button', { name: 'Decrease Warning cue' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Increase Quick Rest' }))
@@ -460,8 +459,8 @@ describe('RoutineEditor', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(sound).toHaveFocus())
     for (let index = 0; index < 2; index++) {
-      fireEvent.click(screen.getByRole('button', { name: 'Collapse settings' }))
-      expect(summary()).toHaveTextContent('Quick Rest 35s · Warning cue 5s · Wood Click')
+      fireEvent.click(summary())
+      expect(summary()).toHaveTextContent('Rest 35s · Cue 5s · Wood Click')
       fireEvent.click(summary())
       expect(screen.getByRole('button', { name: /metronome sound/i })).toHaveTextContent('Wood')
     }
@@ -475,15 +474,18 @@ describe('RoutineEditor', () => {
     })
     const second = createRoutine({ name: 'Second', quickRestDurationSec: 30 })
     render(<RoutineEditor repository={stored(first, second)} />)
-    fireEvent.click(screen.getByRole('button', { name: /quick rest.*warning cue/i }))
+    fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Routines' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open routine First' }))
-    expect(screen.getByRole('button', { name: 'Collapse settings' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /rest.*cue/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
     expect(screen.getByRole('button', { name: 'Increase Quick Rest' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Increase Warning cue' })).toBeDisabled()
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse settings' }))
-    expect(screen.getByRole('button', { name: /quick rest.*warning cue/i })).toHaveTextContent(
-      'Quick Rest 180s · Warning cue 120s',
+    fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
+    expect(screen.getByRole('button', { name: /rest.*cue/i })).toHaveTextContent(
+      'Rest 180s · Cue 120s',
     )
   })
 
@@ -916,12 +918,12 @@ describe('empty Routine hints lifecycle', () => {
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Renamed' } })
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expectHints()
-    fireEvent.click(screen.getByRole('button', { name: /quick rest.*warning cue/i }))
+    fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Increase Quick Rest' }))
     fireEvent.click(screen.getByRole('button', { name: 'Increase Warning cue' }))
     expect(screen.getByText('Add an exercise')).toBeInTheDocument()
     expect(screen.getByText('Edit this exercise')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse settings' }))
+    fireEvent.click(screen.getByRole('button', { name: /rest.*cue/i }))
     expectHints()
   })
 

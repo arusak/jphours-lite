@@ -7,7 +7,11 @@ function renderSettings() {
   const onUpdateSetting = vi.fn()
   render(
     <RoutineSettings
-      routine={createRoutine({ quickRestDurationSec: 30, warningLeadTimeSec: 0, metronomeSound: 'wood' })}
+      routine={createRoutine({
+        quickRestDurationSec: 30,
+        warningLeadTimeSec: 0,
+        metronomeSound: 'wood',
+      })}
       onUpdateSetting={onUpdateSetting}
       onSoundChange={vi.fn()}
       onAlternateBeatToneChange={vi.fn()}
