@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createRoutine } from '../domain/routine'
+import { createExercise, createRoutine, type Routine } from '../domain/routine'
 import {
   LocalStorageRoutineRepository,
   ROUTINES_STORAGE_KEY,
@@ -20,7 +20,20 @@ vi.mock('../services/audio', () => ({
   },
 }))
 vi.mock('../features/session-player/SessionPlayer/SessionPlayer', () => ({
-  SessionPlayer: ({ onExit }: { onExit(): void }) => <button onClick={onExit}>Exit session</button>,
+  SessionPlayer: ({
+    routine,
+    onExit,
+    onSaveTempo,
+  }: {
+    routine: Routine
+    onExit(): void
+    onSaveTempo(id: string, tempo: number): void
+  }) => (
+    <>
+      <button onClick={() => onSaveTempo(routine.entries[0]!.id, 91)}>Save session tempo</button>
+      <button onClick={onExit}>Exit session</button>
+    </>
+  ),
 }))
 
 const welcomeName = 'Welcome! Make time for your practice.'
@@ -79,6 +92,25 @@ describe('App screen boundaries', () => {
     expect(repository().load().name).toBe('New routine')
     expect(push).not.toHaveBeenCalled()
     expect(replace).not.toHaveBeenCalled()
+  })
+
+  it('opens a saved Routine directly and reloads Session-saved settings when returning to the editor', () => {
+    const routine = createRoutine({
+      name: 'Saved Routine',
+      entries: [createExercise({ title: 'Scales' })],
+    })
+    repository().add(routine)
+    render(<App />)
+    expect(screen.queryByRole('heading', { name: welcomeName })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Saved Routine', level: 1 })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Start session' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save session tempo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Exit session' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Scales' }))
+    expect(
+      within(screen.getByRole('dialog', { name: 'Edit exercise' })).getByDisplayValue('91'),
+    ).toHaveAttribute('type', 'number')
+    expect(repository().load().entries[0]).toMatchObject({ tempoBpm: 91 })
   })
 
   it('keeps welcome after a creation write fails and allows a retry', () => {
