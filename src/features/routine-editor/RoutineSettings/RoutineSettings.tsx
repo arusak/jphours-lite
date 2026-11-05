@@ -26,11 +26,10 @@ export function RoutineSettings({
   const [soundPickerOpen, setSoundPickerOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const summaryRef = useRef<HTMLButtonElement>(null)
-  const collapseRef = useRef<HTMLButtonElement>(null)
   const focusPending = useRef(false)
   useLayoutEffect(() => {
     if (focusPending.current) {
-      ;(expanded ? collapseRef : summaryRef).current?.focus()
+      summaryRef.current?.focus()
       focusPending.current = false
     }
   }, [expanded])
@@ -45,7 +44,7 @@ export function RoutineSettings({
     <section className={styles.routineSettings} aria-label="Routine settings">
       {durationSummary && <div className={styles.durationSummary}>{durationSummary}</div>}
       <div className={styles.surface} data-expanded={expanded}>
-        <div className={styles.face} aria-hidden={expanded} inert={expanded}>
+        <div className={styles.face}>
           <header className={styles.settingsHeader}>
             <h2>
               <button
@@ -78,7 +77,7 @@ export function RoutineSettings({
           <div className={styles.settingsCard}>
             <Stepper
               label="Quick Rest"
-              description="Between adjacent exercises"
+              description="Rest between exercises"
               value={`${routine.quickRestDurationSec}s`}
               decreaseDisabled={
                 routine.quickRestDurationSec <= practiceConfig.quickRestDuration.min
@@ -95,7 +94,7 @@ export function RoutineSettings({
             />
             <Stepper
               label="Warning cue"
-              description="Before a timed step completes"
+              description="Before step ends"
               value={warningLabel}
               decreaseDisabled={routine.warningLeadTimeSec <= practiceConfig.warningLeadTime.min}
               increaseDisabled={routine.warningLeadTimeSec >= practiceConfig.warningLeadTime.max}
@@ -114,21 +113,12 @@ export function RoutineSettings({
             >
               <span className={styles.settingCopy}>
                 <strong>Metronome sound</strong>
-                <small>Beat character</small>
+                <small>Metronome beat sound</small>
               </span>
               <span className={styles.soundValue}>
                 {soundLabel}
                 <ChevronRightIcon aria-hidden="true" />
               </span>
-            </button>
-            <button
-              type="button"
-              ref={collapseRef}
-              className={styles.collapse}
-              aria-label="Collapse settings"
-              onClick={toggle}
-            >
-              <ChevronRightIcon aria-hidden="true" />
             </button>
           </div>
         </div>
