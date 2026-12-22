@@ -27,6 +27,7 @@ jobs:
       - name: Setup node + pnpm + dependencies
         uses: pnpm/setup@v2
         with:
+          version: 12.30.1
           install: true
           cache: true
 

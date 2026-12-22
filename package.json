@@ -41,7 +41,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^24 || ^26",
+      "version": "^26",
       "onFail": "download"
     }
   },
