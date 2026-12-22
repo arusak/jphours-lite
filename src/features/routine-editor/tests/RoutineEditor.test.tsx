@@ -507,14 +507,17 @@ describe('RoutineEditor', () => {
     )
 
     const handle = screen.getByRole('button', { name: 'Reorder Scales' })
+    const edit = screen.getByRole('button', { name: 'Edit Scales' })
     await waitFor(() => expect(handle).toHaveAttribute('aria-roledescription', 'draggable'))
-    fireEvent.keyDown(handle, { code: 'Space' })
+    fireEvent.keyDown(edit, { key: ' ', code: 'Space' })
+    expect(handle).toHaveAttribute('aria-grabbed', 'false')
+    fireEvent.keyDown(handle, { key: ' ', code: 'Space' })
     await waitFor(() => expect(handle).toHaveAttribute('aria-grabbed', 'true'))
     expect(screen.getAllByRole('button', { name: 'Reorder Scales' })).toHaveLength(2)
-    fireEvent.keyDown(document, { code: 'Escape' })
+    fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
     await waitFor(() => expect(handle).toHaveAttribute('aria-grabbed', 'false'))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit Scales' }))
+    fireEvent.click(edit)
     expect(screen.getByRole('dialog', { name: 'Edit exercise' })).toBeInTheDocument()
     expect(handle).toHaveAttribute('aria-grabbed', 'false')
   })
@@ -836,34 +839,34 @@ describe('RoutineEditor', () => {
 
 describe('empty Routine hints lifecycle', () => {
   beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
-      function (this: HTMLElement) {
-        const label = this.getAttribute('aria-label') ?? this.textContent ?? ''
-        const [x, y, width, height] =
-          this.tagName === 'BUTTON'
-            ? label === 'Edit Practice'
-              ? [330, 220, 40, 40]
-              : label.includes('Add exercise')
-                ? [20, 620, 180, 44]
-                : label.includes('Quick Rest')
-                  ? [20, 140, 380, 44]
-                  : [20, 100, 40, 40]
-            : this.tagName === 'ARTICLE'
-              ? [20, 200, 380, 80]
-              : [0, 0, 420, 760]
-        return {
-          x,
-          y,
-          width,
-          height,
-          top: y,
-          left: x,
-          right: x + width,
-          bottom: y + height,
-          toJSON() {},
-        }
-      },
-    )
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const label = this.getAttribute('aria-label') ?? this.textContent ?? ''
+      const [x, y, width, height] =
+        this.tagName === 'BUTTON'
+          ? label === 'Edit Practice'
+            ? [330, 220, 40, 40]
+            : label.includes('Add exercise')
+              ? [20, 620, 180, 44]
+              : label.includes('Quick Rest')
+                ? [20, 140, 380, 44]
+                : [20, 100, 40, 40]
+          : this.tagName === 'ARTICLE'
+            ? [20, 200, 380, 80]
+            : [0, 0, 420, 760]
+      return {
+        x,
+        y,
+        width,
+        height,
+        top: y,
+        left: x,
+        right: x + width,
+        bottom: y + height,
+        toJSON() {},
+      }
+    })
   })
   afterEach(() => vi.restoreAllMocks())
 

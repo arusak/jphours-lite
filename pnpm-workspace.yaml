@@ -1,2 +1,4 @@
+allowBuilds:
+  node: set this to true or false
 minimumReleaseAgeExclude:
   - vite-plugin-readable-css-modules@0.7.0

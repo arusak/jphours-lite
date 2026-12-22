@@ -41,6 +41,12 @@ Object.defineProperty(Element.prototype, 'animate', {
   value: () => ({ cancel() {}, finished: Promise.resolve() }),
 })
 
+// jsdom does not register synthetic pointer events as active pointers.
+Object.defineProperty(Element.prototype, 'setPointerCapture', {
+  configurable: true,
+  value: () => {},
+})
+
 Object.defineProperty(window, 'matchMedia', {
   configurable: true,
   value: (query: string): MediaQueryList =>

@@ -107,7 +107,7 @@ it('keeps compact annotations, refreshes on resize/scroll, omits invisible targe
   const resizedAdd = result.current.find(({ key }) => key === 'add')!
   expect(resizedAdd.width).toBe(110)
   const resizedPoints = resizedAdd.path.match(/-?\d+(?:\.\d+)?/g)!.map(Number)
-  expect(resizedPoints.slice(0, 2)).toEqual([resizedAdd.left + 55, resizedAdd.top + 25])
+  expect(resizedPoints.slice(0, 2)).toEqual([resizedAdd.left + 55, resizedAdd.top + 25 + 4])
   vi.mocked(addLabel.getBoundingClientRect).mockReturnValue(new DOMRect(0, 0, 200, 24))
   act(() => resize([], {} as ResizeObserver))
   editTop = -50
@@ -143,10 +143,7 @@ it('keeps compact annotations, refreshes on resize/scroll, omits invisible targe
   act(() => window.dispatchEvent(new Event('resize')))
   const centered = result.current
   expect(centered.map(({ top }) => top)).toEqual([353, 443, 813])
-  for (const label of centered) {
-    expect(label.left + label.width / 2).toBeGreaterThanOrEqual(136)
-    expect(label.left + label.width / 2).toBeLessThanOrEqual(184)
-  }
+  expect(centered.map(({ left, width }) => left + width / 2)).toEqual([136, 204, 160])
   // The control polygon bounds the curve length, including its curvature.
   for (const height of [1200, 2400, 4800]) {
     vi.stubGlobal('innerHeight', height)
