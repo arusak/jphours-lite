@@ -1,4 +1,6 @@
 allowBuilds:
   node: true
+overrides:
+  workbox-build@7.4.1>glob: 14.0.6
 minimumReleaseAgeExclude:
   - vite-plugin-readable-css-modules@0.7.0
