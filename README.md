@@ -20,6 +20,8 @@ A lite app for building and running rhythm practice routines. Delivered as insta
 
 ## Todo
 
+- Online synchronization
+
 ## Development
 
 ```sh
