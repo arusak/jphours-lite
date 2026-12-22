@@ -163,10 +163,10 @@ export function SessionTimer({
           </button>
           <button
             className={cn(styles.ringSave, tempo === savedTempo && styles.hidden)}
-            aria-label="Confirm tempo"
+            aria-label="Save tempo"
             onClick={onSaveTempo}
           >
-            Confirm
+            Save
           </button>
         </div>
       ) : (
